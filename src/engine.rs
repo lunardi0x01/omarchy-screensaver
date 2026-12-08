@@ -121,6 +121,7 @@ fn build_effect(input: &str, options: &Options, cols: i32, rows: i32) -> Result<
         .unwrap_or_else(Rng::from_entropy);
     let (name, command) = pick_effect(
         options.effect.as_deref(),
+        &options.effect_args,
         &options.include_effects,
         &options.exclude_effects,
         &mut rng,
@@ -143,8 +144,12 @@ fn effect_names() -> Vec<String> {
         .collect()
 }
 
-fn effect_by_name(name: &str) -> Result<ttfx::effects::EffectCommand> {
-    match Cli::try_parse_from(["ttfx", name]) {
+fn effect_by_name(name: &str, args: &[String]) -> Result<ttfx::effects::EffectCommand> {
+    let argv = ["ttfx", name]
+        .into_iter()
+        .map(str::to_owned)
+        .chain(args.iter().cloned());
+    match Cli::try_parse_from(argv) {
         Ok(Cli {
             effect: Some(effect),
             ..
@@ -156,6 +161,7 @@ fn effect_by_name(name: &str) -> Result<ttfx::effects::EffectCommand> {
 
 fn pick_effect(
     requested: Option<&str>,
+    effect_args: &[String],
     include: &[String],
     exclude: &[String],
     rng: &mut Rng,
@@ -193,7 +199,8 @@ fn pick_effect(
             name.to_owned()
         }
     };
-    let command = effect_by_name(&name).with_context(|| format!("selecting effect '{name}'"))?;
+    let command =
+        effect_by_name(&name, effect_args).with_context(|| format!("selecting effect '{name}'"))?;
     Ok((name, command))
 }
 
