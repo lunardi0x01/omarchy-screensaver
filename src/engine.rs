@@ -155,6 +155,7 @@ fn effect_by_name(name: &str, args: &[String]) -> Result<ttfx::effects::EffectCo
             ..
         }) => Ok(effect),
         Ok(_) => bail!("no effect in parse of '{name}'"),
+        Err(error) if !args.is_empty() => bail!("invalid --effect-args for '{name}': {error}"),
         Err(error) => bail!("unknown effect '{name}': {error}"),
     }
 }
